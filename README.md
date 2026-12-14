@@ -1,66 +1,15 @@
-# Free Mint Scanner 🔍
+# Free Mint Scanner
 
-A real-time Next.js app that polls OpenSea's API for newly minted NFTs and filters for **free mints** (price = 0 / mint-from-zero events). Falls back to demo data when no API key is configured.
+This read-only scanner lists public OpenSea drop calendar stages with an explicitly zero mint price. It is not a secondary-listing scanner and does not infer free mints from historical transactions. Live stages and scheduled stages are labelled separately. The calendar and each scan are bounded; neither guarantees support for all chains, availability, wallet eligibility or a zero transaction total.
 
-## Features
+## Run locally or in a Vercel Preview
 
-- ⚡ Auto-polls OpenSea every 60 seconds
-- 🔍 Filters to free/zero-price mints only
-- 🌐 Multi-chain display (Ethereum, Base, Polygon, Solana, Arbitrum)
-- 🔎 Search by name or collection
-- ⛓ Filter by chain
-- 🎨 Grid and list view modes
-- 📦 Demo mode — works without an API key
-- 🔒 Security headers, rate limiting, input sanitisation
+1. Install dependencies with `npm install`.
+2. Set `OPENSEA_API_KEY` in the local server environment or the Vercel Preview environment. Do not expose it as a public variable. Missing key shows a configuration message; upstream failure shows an error rather than synthetic deals.
+3. Run `npm run dev` and test the page. Use the drop link to inspect the project and wallet cost on OpenSea. The scanner does not connect wallets, build approvals or submit transactions.
 
-## Quick Start
+Uses the [OpenSea Drops API](https://docs.opensea.io/reference/get_drops), with up to two pages each of featured and upcoming results. Chain filters are passed to OpenSea. Confirm the price, contract, network, supply and fees on OpenSea before personally minting.
 
-```bash
-# 1. Install
-npm install
+## Tests
 
-# 2. Configure
-cp .env.local.example .env.local
-# Edit .env.local and add your OPENSEA_API_KEY
-
-# 3. Run
-npm run dev
-# Open http://localhost:3000
-```
-
-## Get an OpenSea API Key
-
-1. Go to https://docs.opensea.io/reference/api-overview
-2. Sign up / log in at https://opensea.io
-3. Request an API key from your account dashboard
-4. Paste it into `.env.local` as `OPENSEA_API_KEY`
-
-## Deploy to Vercel
-
-```bash
-# Push to GitHub first, then:
-npx vercel --prod
-
-# Or connect the GitHub repo in the Vercel dashboard.
-# Add OPENSEA_API_KEY in: Project → Settings → Environment Variables
-```
-
-## Environment Variables
-
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `OPENSEA_API_KEY` | No* | — | OpenSea v2 API key (*demo mode without it) |
-| `NEXT_PUBLIC_POLL_INTERVAL` | No | `60000` | Poll interval in ms |
-| `NEXT_PUBLIC_MAX_RESULTS` | No | `20` | Max NFTs per fetch (max 50) |
-
-## Security Notes
-
-- API key is server-side only, never sent to the browser
-- Rate limiting: 30 requests/min per IP
-- All query params are sanitised
-- Security headers applied globally via `vercel.json` and `next.config.js`
-- NEVER commit `.env.local`
-
-## License
-
-MIT
+`node --test tests/drops.test.mjs`
