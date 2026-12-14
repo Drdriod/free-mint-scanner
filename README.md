@@ -24,3 +24,5 @@ The OpenSea calendar remains independent. The separate Base page only shows obse
 - The worker validates Base mainnet chain ID, waits 20 blocks behind head, and scans four blocks at a time. It retries a failed batch without moving the cursor. This small pilot is not a full historical index or proof against deeper reorganizations.
 - Web: `/base-activity` and `/api/health` expose the pilot. Leaving its read URL unset shows Disabled and has no effect on the OpenSea reader.
 - Use an isolated database for tests, never production. The included tests do not truncate or reset a configured database.
+
+- Optional worker watchlist: `BASE_PILOT_WATCHLIST` accepts up to ten Base contract addresses, comma separated. Some public RPCs require an address filter. Without a watchlist the provider must permit network-wide log queries. Watchlist changes only affect newly scanned blocks; use a fresh pilot database for a clean backfill. Test a small watchlist on public endpoints before considering paid coverage.

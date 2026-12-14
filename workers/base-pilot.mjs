@@ -1,12 +1,13 @@
 import {setTimeout as sleep} from "node:timers/promises";
 import {basePool,makeBaseStore} from "../lib/base-pg.mjs";
-import {createBaseRpc,scanBase} from "../lib/base-pilot.mjs";
+import {createBaseRpc,scanBase,parseBaseWatchlist} from "../lib/base-pilot.mjs";
 
 const {BASE_PILOT_WRITE_DB_URL,BASE_PILOT_RPC_HTTPS}=process.env;
 if (!BASE_PILOT_WRITE_DB_URL || !BASE_PILOT_RPC_HTTPS) {
   console.error("Set BASE_PILOT_WRITE_DB_URL and BASE_PILOT_RPC_HTTPS in the worker only.");
   process.exit(1);
 }
+const contracts=parseBaseWatchlist(process.env.BASE_PILOT_WATCHLIST);
 const rpc=createBaseRpc(BASE_PILOT_RPC_HTTPS), pool=basePool(BASE_PILOT_WRITE_DB_URL);
 let stopping=false, failing=0, catchingUp=false;
 for (const event of ["SIGINT","SIGTERM"]) process.on(event,()=>{stopping=true;});
@@ -18,7 +19,7 @@ try {
       const lock=await client.query("SELECT pg_try_advisory_lock(845301) AS got");
       if(!lock.rows[0]?.got) throw new Error("Another Base pilot worker has the lock");
       try {
-        const report=await scanBase({rpc,...makeBaseStore(client)});
+        const report=await scanBase({rpc,contracts,...makeBaseStore(client)});
         console.log(JSON.stringify({chain:"base",...report}));
         failing=0;
         catchingUp=report.indexedTo!=null && report.safeTip>report.indexedTo;

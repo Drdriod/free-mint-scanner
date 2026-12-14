@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {scanBase,createBaseRpc} from "../lib/base-pilot.mjs";
+import {scanBase,createBaseRpc,parseBaseWatchlist} from "../lib/base-pilot.mjs";
 import p from "../lib/v3-mint-parser.cjs";
 
 const hash="0x"+"ab".repeat(32), address="0x"+"ac".repeat(20);
@@ -39,4 +39,18 @@ test("HTTPS RPC client uses only passed read methods and reports provider errors
    return Response.json({jsonrpc:"2.0",id:1,error:{code:-32000}});
  });
  await assert.rejects(send("eth_chainId",[]),/rejected/);
+});
+
+test("validated watchlist only shows observations for configured contracts", async()=>{
+ const contracts=parseBaseWatchlist(address+","+address.toUpperCase());
+ assert.deepEqual(contracts,[address]);
+ assert.throws(()=>parseBaseWatchlist("unknown"),/valid contract/);
+ let payload;
+ const scoped=async (method,args)=>{
+   if(method==="eth_getLogs")assert.equal(args[0].address,address);
+   const found=await rpc(method,args);
+   return Array.isArray(found)?[...found,{...log,address:"0x"+"de".repeat(20),logIndex:"0x02"}]:found;
+ };
+ await scanBase({rpc:scoped,contracts,readCursor:async()=>null,commit:async v=>{payload=v}});
+ assert.equal(payload.rows.length,1);
 });
