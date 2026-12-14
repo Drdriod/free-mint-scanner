@@ -1,4 +1,5 @@
 import Head from "next/head";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import NFTCard from "../components/NFTCard";
 import { CHAIN_NAMES } from "../lib/drops.mjs";
@@ -53,6 +54,7 @@ export default function Home() {
       <header className="border-b border-border"><div className="mx-auto max-w-6xl px-4 py-10">
         <p className="font-display text-xs tracking-widest text-acid">OPENSEA DROP CALENDAR</p>
         <h1 className="mt-3 font-display text-3xl font-bold">Free Mint Scanner</h1>
+        <Link href="/base-activity" className="mt-3 inline-block text-sm text-acid underline">Base on-chain activity (pilot)</Link>
         <p className="mt-3 max-w-xl text-sm text-[#b4b5cd]">Find live and upcoming public stages with a zero mint price. Gas and any fees shown in your wallet still apply. Verify the project, chain and total before approving on OpenSea.</p>
       </div></header>
       <div className="mx-auto max-w-6xl px-4 py-6">
