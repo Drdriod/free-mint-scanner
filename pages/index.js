@@ -15,9 +15,6 @@ export default function Home() {
   useEffect(() => {
     let request;
     let stopped = false;
-    setResult(null);
-    setBusy(true);
-    setErr("");
     async function run() {
       if (request || stopped) return;
       request = new AbortController();
@@ -38,6 +35,12 @@ export default function Home() {
     const tick = setInterval(() => setNow(Date.now()), 1000);
     return () => { stopped = true; request?.abort(); clearInterval(poll); clearInterval(tick); };
   }, [chain, refresh]);
+  function restart(change) {
+    setResult(null);
+    setBusy(true);
+    setErr("");
+    change();
+  }
   const rows = useMemo(() => (result?.items ?? []).filter(item => {
     if (Date.parse(item.ends_at) <= now) return false;
     if (item.status === "upcoming" && Date.parse(item.starts_at) <= now) return false;
@@ -55,9 +58,9 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 py-6">
         <div className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-sm">Search collection<input className="rounded border border-border bg-panel p-2" value={query} onChange={e=>setQuery(e.target.value)} /></label>
-          <label className="grid gap-1 text-sm">Chain<select className="rounded border border-border bg-panel p-2" value={chain} onChange={e=>setChain(e.target.value)}><option value="all">All calendar chains</option>{Object.entries(CHAIN_NAMES).map(([key,name])=><option value={key} key={key}>{name}</option>)}</select></label>
+          <label className="grid gap-1 text-sm">Chain<select className="rounded border border-border bg-panel p-2" value={chain} onChange={e=>restart(()=>setChain(e.target.value))}><option value="all">All calendar chains</option>{Object.entries(CHAIN_NAMES).map(([key,name])=><option value={key} key={key}>{name}</option>)}</select></label>
           <label className="grid gap-1 text-sm">Stage<select className="rounded border border-border bg-panel p-2" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Live and upcoming</option><option value="live">Live now</option><option value="upcoming">Upcoming</option></select></label>
-          <button type="button" className="rounded border border-acid px-4 py-2 text-acid disabled:opacity-40" onClick={()=>setRefresh(n=>n+1)} disabled={busy}>Refresh</button>
+          <button type="button" className="rounded border border-acid px-4 py-2 text-acid disabled:opacity-40" onClick={()=>restart(()=>setRefresh(n=>n+1))} disabled={busy}>Refresh</button>
         </div>
         {busy && <p role="status" className="py-6">Checking the drop calendar…</p>}
         {err && <p role="alert" className="py-6 text-red-300">{err}</p>}
